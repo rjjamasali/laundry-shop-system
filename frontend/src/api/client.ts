@@ -1,4 +1,6 @@
-export const API_BASE: string = import.meta.env.VITE_API_URL || "/api";
+export const API_BASE: string =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://laundry-shop-system-production.up.railway.app/api";
 
 export type QueryParams = Record<string, string | number | boolean | undefined | null>;
 
