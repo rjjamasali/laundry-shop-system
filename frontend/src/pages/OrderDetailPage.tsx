@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type {
@@ -16,7 +16,7 @@ import { Timeline } from "../components/Timeline";
 import { StatusBadge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Alert, EmptyState, Loading } from "../components/ui/Feedback";
-import { Field, Input, Select, Textarea } from "../components/ui/Field";
+import { Field, Input } from "../components/ui/Field";
 import { ConfirmDialog, Modal } from "../components/ui/Modal";
 import { SearchSelect } from "../components/ui/SearchSelect";
 import { fmtDate, fmtDateTime, money, weight } from "../utils/format";
@@ -27,14 +27,6 @@ const NEXT_STATUS: Record<string, string | null> = {
   Ready: "Claimed",
   Claimed: null,
 };
-
-const PAYMENT_METHODS: { value: string; label: string }[] = [
-  { value: "cash", label: "Cash" },
-  { value: "gcash", label: "GCash" },
-  { value: "paymaya", label: "PayMaya" },
-  { value: "bank", label: "Bank Transfer" },
-  { value: "other", label: "Other" },
-];
 
 function EditOrderModal({
   open,
@@ -68,7 +60,7 @@ function EditOrderModal({
     }
   }, [open, order]);
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
     setFieldErrors({});
@@ -121,7 +113,7 @@ function EditOrderModal({
           <SearchSelect
             value={customer}
             onChange={setCustomer}
-            placeholder="Search customers…"
+            placeholder="Search customers..."
             fetchPage={(search) =>
               api<Paginated<Customer>>("/customers/", { query: { search, page: 1 } })
             }
@@ -132,7 +124,7 @@ function EditOrderModal({
           <SearchSelect
             value={service}
             onChange={setService}
-            placeholder="Search services…"
+            placeholder="Search services..."
             fetchPage={(search) =>
               api<Paginated<Service>>("/services/", { query: { search, page: 1 } })
             }
@@ -174,11 +166,6 @@ export default function OrderDetailPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState("cash");
-  const [reference, setReference] = useState("");
-  const [notes, setNotes] = useState("");
-  const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
   const [paying, setPaying] = useState(false);
 
   const [voidTarget, setVoidTarget] = useState<Payment | null>(null);
@@ -196,7 +183,6 @@ export default function OrderDetailPage() {
       setOrder(orderData);
       setPayments(paymentData);
       setHistory(historyData);
-      setAmount(orderData.balance_due);
     } catch (err) {
       setLoadError(toErrorMessage(err));
     } finally {
@@ -221,6 +207,7 @@ export default function OrderDetailPage() {
   if (!order) return null;
 
   const nextStatus = NEXT_STATUS[order.status] ?? null;
+  const completedPayment = payments.find((p) => p.status === "completed") ?? null;
 
   async function onTransition() {
     if (!nextStatus) return;
@@ -257,10 +244,8 @@ export default function OrderDetailPage() {
     }
   }
 
-  async function onPay(event: FormEvent) {
-    event.preventDefault();
+  async function onMarkPaid() {
     setPaying(true);
-    setPaymentErrors({});
     setActionError(null);
     setActionMessage(null);
     try {
@@ -268,18 +253,12 @@ export default function OrderDetailPage() {
         method: "POST",
         body: {
           order: order!.id,
-          amount,
-          method,
-          reference,
-          notes,
+          amount: order!.balance_due,
         },
       });
-      setReference("");
-      setNotes("");
-      setActionMessage("Payment recorded.");
+      setActionMessage("Order marked as paid.");
       await loadAll();
     } catch (err) {
-      if (err instanceof ApiError) setPaymentErrors(err.fieldErrors);
       setActionError(toErrorMessage(err));
     } finally {
       setPaying(false);
@@ -293,7 +272,7 @@ export default function OrderDetailPage() {
     try {
       await api(`/payments/${voidTarget.id}/void/`, { method: "POST" });
       setVoidTarget(null);
-      setActionMessage("Payment voided.");
+      setActionMessage("Payment marked as unpaid.");
       await loadAll();
     } catch (err) {
       setActionError(toErrorMessage(err));
@@ -404,6 +383,12 @@ export default function OrderDetailPage() {
                 <div className="detail-item-label">Balance due</div>
                 <div className="detail-item-value">{money(order.balance_due)}</div>
               </div>
+              <div>
+                <div className="detail-item-label">Payment status</div>
+                <div className="detail-item-value">
+                  <StatusBadge value={order.payment_status} display={order.payment_status_display} />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -412,7 +397,7 @@ export default function OrderDetailPage() {
           <div className="card-header">
             <div className="card-title">Payments</div>
             <span className="chip">
-              Completed: <b>{money(String(completedTotal.toFixed(2)))}</b>
+              Paid total: <b>{money(String(completedTotal.toFixed(2)))}</b>
             </span>
           </div>
           <div className="card-body">
@@ -420,7 +405,7 @@ export default function OrderDetailPage() {
               <EmptyState
                 icon="payments"
                 title="No payments yet"
-                sub="Record the first payment using the form below."
+                sub="Mark the order as paid when payment is received."
               />
             ) : (
               <div className="table-wrap">
@@ -428,7 +413,6 @@ export default function OrderDetailPage() {
                   <thead>
                     <tr>
                       <th>Paid at</th>
-                      <th>Method</th>
                       <th className="cell-num">Amount</th>
                       <th>Status</th>
                       <th>Received by</th>
@@ -439,15 +423,12 @@ export default function OrderDetailPage() {
                     {payments.map((payment) => (
                       <tr key={payment.id} className={payment.status === "voided" ? "row-muted" : ""}>
                         <td>{fmtDateTime(payment.paid_at)}</td>
-                        <td>
-                          {payment.method_display}
-                          {payment.reference ? (
-                            <span className="cell-sub">Ref: {payment.reference}</span>
-                          ) : null}
-                        </td>
                         <td className="cell-num">{money(payment.amount)}</td>
                         <td>
-                          <StatusBadge value={payment.status} display={payment.status_display} />
+                          <StatusBadge
+                            value={payment.status}
+                            display={payment.status === "completed" ? "Paid" : "Unpaid"}
+                          />
                           {payment.voided_at ? (
                             <span className="cell-sub">by {payment.voided_by_name ?? "—"}</span>
                           ) : null}
@@ -460,7 +441,7 @@ export default function OrderDetailPage() {
                               size="sm"
                               onClick={() => setVoidTarget(payment)}
                             >
-                              Void
+                              Mark as Unpaid
                             </Button>
                           ) : null}
                         </td>
@@ -471,55 +452,31 @@ export default function OrderDetailPage() {
               </div>
             )}
           </div>
-          {Number(order.balance_due) > 0 ? (
-            <div className="card-body" style={{ borderTop: "1px solid var(--border)" }}>
-              <form onSubmit={onPay} className="inline-form">
-                <Field label={`Amount (balance: ${money(order.balance_due)})`} error={paymentErrors.amount}>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    style={{ width: 140 }}
-                    required
-                  />
-                </Field>
-                <Field label="Method">
-                  <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-                    {PAYMENT_METHODS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label="Reference (optional)">
-                  <Input
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                    placeholder="e.g. GCash ref #"
-                    maxLength={100}
-                  />
-                </Field>
-                <Field label="Notes (optional)">
-                  <Textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={2}
-                    style={{ minWidth: 180 }}
-                  />
-                </Field>
-                <Button type="submit" loading={paying}>
-                  Record payment
-                </Button>
-              </form>
-            </div>
-          ) : (
-            <div className="card-body-tight">
-              <Alert variant="success">This order is fully paid.</Alert>
-            </div>
-          )}
+          <div className="card-body" style={{ borderTop: "1px solid var(--border)" }}>
+            {Number(order.balance_due) > 0 ? (
+              <div className="stack" style={{ gap: 10 }}>
+                <Alert variant="info">
+                  Balance due: <b>{money(order.balance_due)}</b>. This will record full payment.
+                </Alert>
+                <div>
+                  <Button onClick={onMarkPaid} loading={paying}>
+                    Mark as Paid
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="stack" style={{ gap: 10 }}>
+                <Alert variant="success">This order is fully paid.</Alert>
+                {completedPayment ? (
+                  <div>
+                    <Button variant="danger-soft" onClick={() => setVoidTarget(completedPayment)} loading={voiding}>
+                      Mark as Unpaid
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -556,15 +513,15 @@ export default function OrderDetailPage() {
 
       <ConfirmDialog
         open={voidTarget !== null}
-        title="Void payment"
+        title="Mark payment as unpaid"
         message={
           voidTarget
-            ? `Void the ${money(voidTarget.amount)} ${voidTarget.method_display} payment recorded on ${fmtDate(
+            ? `Mark the ${money(voidTarget.amount)} payment recorded on ${fmtDate(
                 voidTarget.paid_at
-              )}? Voiding cannot be undone.`
+              )} as unpaid? This cannot be undone.`
             : ""
         }
-        confirmLabel="Void payment"
+        confirmLabel="Mark as Unpaid"
         busy={voiding}
         onConfirm={onVoid}
         onClose={() => setVoidTarget(null)}

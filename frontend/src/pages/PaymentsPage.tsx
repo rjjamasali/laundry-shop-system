@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { Paginated, Payment } from "../api/types";
@@ -14,18 +14,15 @@ import { fmtDate, fmtDateTime, money } from "../utils/format";
 
 const PAGE_SIZE = 20;
 
-const METHOD_OPTIONS = [
-  { value: "cash", label: "Cash" },
-  { value: "gcash", label: "GCash" },
-  { value: "paymaya", label: "PayMaya" },
-  { value: "bank", label: "Bank Transfer" },
-  { value: "other", label: "Other" },
-];
+function paymentStatusLabel(status: string, fallback: string) {
+  if (status === "completed") return "Paid";
+  if (status === "voided") return "Unpaid";
+  return fallback;
+}
 
 export default function PaymentsPage() {
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounced(searchInput);
-  const [method, setMethod] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const [voidTarget, setVoidTarget] = useState<Payment | null>(null);
@@ -34,14 +31,14 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [search, method, status]);
+  }, [search, status]);
 
   const { data, loading, error, reload } = useApiQuery(
     () =>
       api<Paginated<Payment>>("/payments/", {
-        query: { search, method, status, page },
+        query: { search, status, page },
       }),
-    [search, method, status, page]
+    [search, status, page]
   );
 
   async function onVoid() {
@@ -83,7 +80,7 @@ export default function PaymentsPage() {
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search order # or reference…"
+            placeholder="Search order # or reference..."
             style={{ paddingLeft: 34 }}
           />
           <span
@@ -98,18 +95,10 @@ export default function PaymentsPage() {
             <Icon name="search" size={16} />
           </span>
         </div>
-        <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="">All methods</option>
-          {METHOD_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
         <Select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
-          <option value="completed">Completed</option>
-          <option value="voided">Voided</option>
+          <option value="completed">Paid</option>
+          <option value="voided">Unpaid</option>
         </Select>
         {data ? (
           <span className="chip">
@@ -142,7 +131,6 @@ export default function PaymentsPage() {
                     <th>Paid at</th>
                     <th>Order</th>
                     <th className="cell-num">Amount</th>
-                    <th>Method</th>
                     <th>Status</th>
                     <th>Reference</th>
                     <th>Received by</th>
@@ -157,9 +145,11 @@ export default function PaymentsPage() {
                         <Link to={`/orders/${payment.order}`}>{payment.order_number}</Link>
                       </td>
                       <td className="cell-num">{money(payment.amount)}</td>
-                      <td>{payment.method_display}</td>
                       <td>
-                        <StatusBadge value={payment.status} display={payment.status_display} />
+                        <StatusBadge
+                          value={payment.status}
+                          display={paymentStatusLabel(payment.status, payment.status_display)}
+                        />
                         {payment.voided_at ? (
                           <span className="cell-sub">
                             voided {fmtDate(payment.voided_at)} by {payment.voided_by_name ?? "—"}
@@ -175,7 +165,7 @@ export default function PaymentsPage() {
                             size="sm"
                             onClick={() => setVoidTarget(payment)}
                           >
-                            Void
+                            Mark as Unpaid
                           </Button>
                         ) : null}
                       </td>
@@ -193,13 +183,13 @@ export default function PaymentsPage() {
 
       <ConfirmDialog
         open={voidTarget !== null}
-        title="Void payment"
+        title="Mark payment as unpaid"
         message={
           voidTarget
-            ? `Void the ${money(voidTarget.amount)} ${voidTarget.method_display} payment on order ${voidTarget.order_number}? Voiding cannot be undone.`
+            ? `Mark the ${money(voidTarget.amount)} payment on order ${voidTarget.order_number} as unpaid? This voids the payment and cannot be undone.`
             : ""
         }
-        confirmLabel="Void payment"
+        confirmLabel="Mark as Unpaid"
         busy={voiding}
         onConfirm={onVoid}
         onClose={() => setVoidTarget(null)}

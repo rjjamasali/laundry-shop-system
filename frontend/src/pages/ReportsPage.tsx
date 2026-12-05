@@ -273,7 +273,7 @@ export default function ReportsPage() {
         ) : payments.data ? (
           <div className="card">
             <div className="card-header">
-              <div className="card-title">Payments by method</div>
+              <div className="card-title">Payments collected</div>
               <span className="chip">
                 Grand total: <b>{money(payments.data.grand_total)}</b>
               </span>
@@ -285,7 +285,7 @@ export default function ReportsPage() {
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>Method</th>
+                      <th>Period</th>
                       <th className="cell-num">Payments</th>
                       <th className="cell-num">Total</th>
                     </tr>
@@ -293,7 +293,7 @@ export default function ReportsPage() {
                   <tbody>
                     {payments.data.results.map((row) => (
                       <tr key={row.method}>
-                        <td className="cell-strong">{row.method_display}</td>
+                        <td className="cell-strong">{row.method_display ?? "Paid"}</td>
                         <td className="cell-num">{row.count}</td>
                         <td className="cell-num">{money(row.total)}</td>
                       </tr>

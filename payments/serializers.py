@@ -58,6 +58,7 @@ class PaymentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"method": {"required": False, "default": Payment.Method.CASH}}
 
     def get_received_by_name(self, obj):
         if obj.received_by is None:

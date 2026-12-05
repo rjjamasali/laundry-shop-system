@@ -16,7 +16,7 @@ import { fmtDate, money, weight } from "../utils/format";
 const PAGE_SIZE = 20;
 
 const STATUS_OPTIONS = ["Received", "Processing", "Ready", "Claimed"];
-const PAYMENT_OPTIONS = ["Unpaid", "Partial", "Paid"];
+const PAYMENT_OPTIONS = ["Unpaid", "Paid"];
 
 function CreateOrderModal({
   open,
