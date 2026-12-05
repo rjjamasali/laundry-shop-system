@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Order | Laundry Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+    <main class="w-full max-w-md bg-white rounded-2xl shadow-md p-8">
+      <h1 class="text-2xl font-bold text-slate-800 text-center">Track Your Order</h1>
+      <p class="mt-1 mb-6 text-sm text-slate-500 text-center">
+        Enter your order number and the phone number you used.
+      </p>
+
+      <form id="track-form" class="space-y-4">
+        <div>
+          <label for="order-number" class="block mb-1 text-sm font-medium text-slate-700">
+            Order Number
+          </label>
+          <input
+            id="order-number"
+            type="text"
+            placeholder="ORD-000001"
+            required
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+          />
+        </div>
+        <div>
+          <label for="phone" class="block mb-1 text-sm font-medium text-slate-700">
+            Phone Number
+          </label>
+          <input
+            id="phone"
+            type="text"
+            placeholder="09171234567"
+            required
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+          />
+        </div>
+        <button
+          id="submit-btn"
+          type="submit"
+          class="w-full rounded-lg bg-sky-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 disabled:opacity-60"
+        >
+          Track Order
+        </button>
+      </form>
+
+      <p id="message" class="hidden mt-4 rounded-lg px-3 py-2 text-sm text-center"></p>
+
+      <section id="result" class="hidden mt-6 space-y-5"></section>
+    </main>
+
+    <script>
+      const API_URL = "http://127.0.0.1:8000/api/tracking/";
+
+      const form = document.getElementById("track-form");
+      const submitBtn = document.getElementById("submit-btn");
+      const messageBox = document.getElementById("message");
+      const resultBox = document.getElementById("result");
+
+      const STATUS_STYLES = {
+        Received: "bg-sky-100 text-sky-700",
+        Processing: "bg-amber-100 text-amber-700",
+        Ready: "bg-green-100 text-green-700",
+        Claimed: "bg-slate-200 text-slate-600",
+      };
+
+      function showMessage(text, isError) {
+        messageBox.textContent = text;
+        messageBox.className = isError
+          ? "mt-4 rounded-lg bg-red-100 px-3 py-2 text-sm text-center text-red-700"
+          : "mt-4 rounded-lg bg-green-100 px-3 py-2 text-sm text-center text-green-700";
+      }
+
+      function hideMessage() {
+        messageBox.className = "hidden";
+      }
+
+      function money(value) {
+        return "₱" + Number(value).toFixed(2);
+      }
+
+      function formatDate(value) {
+        return new Date(value).toLocaleString();
+      }
+
+      function showOrder(order) {
+        const badge = STATUS_STYLES[order.status] || "bg-slate-100 text-slate-700";
+
+        const details = [
+          ["Customer", order.customer_name],
+          ["Service", order.service_name],
+          ["Weight", order.weight_kg + " kg"],
+          ["Total Amount", money(order.total_amount)],
+          ["Amount Paid", money(order.amount_paid)],
+          ["Balance Due", money(order.balance_due)],
+          ["Payment Status", order.payment_status_display],
+          ["Date Received", formatDate(order.created_at)],
+        ];
+
+        const detailRows = details
+          .map(
+            (row) => `
+            <div class="flex justify-between gap-4 border-b border-slate-100 py-1.5 last:border-0">
+              <dt class="text-sm text-slate-500">${row[0]}</dt>
+              <dd class="text-sm font-medium text-slate-800">${row[1]}</dd>
+            </div>`
+          )
+          .join("");
+
+        const timeline = order.timeline
+          .map(
+            (entry) => `
+            <li class="flex gap-3">
+              <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-sky-500"></span>
+              <div>
+                <p class="text-sm font-medium text-slate-700">${entry.to_status_display}</p>
+                ${entry.note ? `<p class="text-xs text-slate-500">${entry.note}</p>` : ""}
+                <p class="text-xs text-slate-400">${formatDate(entry.created_at)}</p>
+              </div>
+            </li>`
+          )
+          .join("");
+
+        resultBox.innerHTML = `
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-3">
+              <span class="font-semibold text-slate-800">${order.order_number}</span>
+              <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${badge}">
+                ${order.status_display}
+              </span>
+            </div>
+            ${
+              order.is_ready_for_pickup
+                ? '<p class="bg-green-50 py-2 text-center text-sm font-medium text-green-700">Your order is ready for pickup!</p>'
+                : ""
+            }
+            <dl class="px-4 py-2">${detailRows}</dl>
+          </div>
+          <div>
+            <h2 class="mb-3 text-sm font-semibold text-slate-700">Status Timeline</h2>
+            <ul class="space-y-3">${timeline}</ul>
+          </div>
+        `;
+        resultBox.classList.remove("hidden");
+      }
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const orderNumber = document.getElementById("order-number").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Checking...";
+        hideMessage();
+        resultBox.classList.add("hidden");
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "omit",
+            body: JSON.stringify({
+              order_number: orderNumber,
+              phone: phone,
+            }),
+          });
+
+          const data = await response.json().catch(() => null);
+
+          if (!response.ok || !data || data.success === false) {
+            showMessage((data && data.message) || "Request failed. Please try again.", true);
+            return;
+          }
+
+          showMessage("Order found! Here are your order details.", false);
+          showOrder(data);
+        } catch (error) {
+          showMessage(
+            "Cannot connect to the server. Make sure the Django backend is running.",
+            true
+          );
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Track Order";
+        }
+      });
+    </script>
+  </body>
+</html>

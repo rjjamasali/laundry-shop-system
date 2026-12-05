@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Laundry Shop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 16px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        color: #1e293b;
+        background: #f1f5f9;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        color: inherit;
+        background: #ffffff;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-weight: 600;
+        color: #334155;
+        background: #ffffff;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: #f8fafc;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn.primary {
+        border-color: #0284c7;
+        color: #ffffff;
+        background: #0284c7;
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        background: #0369a1;
+      }
+
+      .btn.success {
+        border-color: #16a34a;
+        color: #ffffff;
+        background: #16a34a;
+      }
+
+      .btn.success:hover:not(:disabled) {
+        background: #15803d;
+      }
+
+      .btn.small {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .btn.wide {
+        width: 100%;
+        padding: 11px 14px;
+      }
+
+      .login-card {
+        max-width: 360px;
+        margin: 64px auto 0;
+        padding: 32px;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+
+      .login-card h1 {
+        text-align: center;
+        font-size: 24px;
+      }
+
+      .login-subtitle {
+        margin: 4px 0 24px;
+        text-align: center;
+        color: #64748b;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .dashboard {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .topbar h1 {
+        font-size: 24px;
+      }
+
+      .subtitle {
+        margin-top: 4px;
+        color: #64748b;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      #current-user {
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .banner {
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-weight: 500;
+      }
+
+      .banner-error {
+        color: #b91c1c;
+        background: #fee2e2;
+      }
+
+      .banner-success {
+        color: #15803d;
+        background: #dcfce7;
+      }
+
+      .login-message {
+        margin-top: 16px;
+        text-align: center;
+      }
+
+      .card {
+        overflow: hidden;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+
+      .table-toolbar {
+        padding: 16px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead {
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #64748b;
+        background: #f8fafc;
+      }
+
+      th,
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      .strong {
+        font-weight: 700;
+      }
+
+      .cell-sub {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        color: #64748b;
+      }
+
+      .actions-cell {
+        text-align: right;
+      }
+
+      .row-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .muted-text {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-sky {
+        color: #0369a1;
+        background: #e0f2fe;
+      }
+
+      .badge-amber {
+        color: #b45309;
+        background: #fef3c7;
+      }
+
+      .badge-green {
+        color: #15803d;
+        background: #dcfce7;
+      }
+
+      .badge-slate {
+        color: #475569;
+        background: #e2e8f0;
+      }
+
+      .badge-red {
+        color: #b91c1c;
+        background: #fee2e2;
+      }
+
+      .badge-neutral {
+        color: #475569;
+        background: #f1f5f9;
+      }
+
+      .state-cell {
+        padding: 40px 16px;
+        text-align: center;
+        color: #64748b;
+      }
+
+      .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      #page-info {
+        color: #64748b;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .modal-panel {
+        position: relative;
+        width: 100%;
+        max-width: 440px;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+        padding: 24px;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+
+      .modal-header h2 {
+        font-size: 20px;
+      }
+
+      .icon-btn {
+        padding: 2px 6px;
+        border: none;
+        border-radius: 6px;
+        font-size: 24px;
+        line-height: 1;
+        color: #64748b;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-btn:hover:not(:disabled) {
+        color: #0f172a;
+        background: #f1f5f9;
+      }
+
+      .modal-panel input,
+      .modal-panel select {
+        margin-bottom: 14px;
+      }
+
+      .form-error {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #b91c1c;
+        background: #fee2e2;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="login-view" class="hidden login-card">
+      <h1>Staff Login</h1>
+      <p class="login-subtitle">Sign in to manage laundry orders.</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" required />
+        </div>
+        <button id="login-btn" type="submit" class="btn primary wide">Sign In</button>
+      </form>
+      <p id="login-message" class="hidden banner banner-error login-message"></p>
+    </section>
+
+    <section id="dashboard-view" class="hidden dashboard">
+      <header class="topbar">
+        <div>
+          <h1>Laundry Orders Dashboard</h1>
+          <p class="subtitle">Create orders, record payments, and update pickup status.</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="current-user"></span>
+          <button id="new-order-btn" type="button" class="btn primary">+ New Order</button>
+          <button id="logout-btn" type="button" class="btn">Logout</button>
+        </div>
+      </header>
+
+      <p id="message" class="hidden banner"></p>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search by order number or customer name..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Weight</th>
+                <th>Total</th>
+                <th>Balance</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th class="actions-cell">Action</th>
+              </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="prev-btn" type="button" class="btn" disabled>Previous</button>
+          <span id="page-info"></span>
+          <button id="next-btn" type="button" class="btn" disabled>Next</button>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="order-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="order-modal-title"
+    >
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 id="order-modal-title">New Laundry Order</h2>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <form id="order-form">
+          <label for="order-customer-name">Customer Name</label>
+          <input id="order-customer-name" type="text" maxlength="100" required />
+
+          <label for="order-customer-phone">Phone Number</label>
+          <input id="order-customer-phone" type="text" maxlength="20" required />
+
+          <label for="order-service">Service Type</label>
+          <select id="order-service" required>
+            <option value="">Loading services...</option>
+          </select>
+
+          <label for="order-weight">Weight (kg)</label>
+          <input id="order-weight" type="number" min="0.01" step="0.01" required />
+
+          <p id="order-form-error" class="form-error hidden"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn" data-close-modal>Cancel</button>
+            <button id="order-submit-btn" type="submit" class="btn primary">Create Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/api";
+      const TOKEN_KEY = "dashboard_token";
+      const PAGE_SIZE = 20;
+
+      const STATUS_FLOW = {
+        Received: "Processing",
+        Processing: "Ready",
+        Ready: "Claimed",
+      };
+
+      const STATUS_STYLES = {
+        Received: "badge-sky",
+        Processing: "badge-amber",
+        Ready: "badge-green",
+        Claimed: "badge-slate",
+      };
+
+      const PAYMENT_STYLES = {
+        Unpaid: "badge-red",
+        Partial: "badge-amber",
+        Paid: "badge-green",
+      };
+
+      const loginView = document.getElementById("login-view");
+      const loginForm = document.getElementById("login-form");
+      const loginBtn = document.getElementById("login-btn");
+      const loginMessage = document.getElementById("login-message");
+      const dashboardView = document.getElementById("dashboard-view");
+      const currentUserLabel = document.getElementById("current-user");
+      const messageBox = document.getElementById("message");
+      const ordersBody = document.getElementById("orders-body");
+      const searchInput = document.getElementById("search-input");
+      const pageInfo = document.getElementById("page-info");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const orderModal = document.getElementById("order-modal");
+      const orderForm = document.getElementById("order-form");
+      const orderFormError = document.getElementById("order-form-error");
+      const orderSubmitBtn = document.getElementById("order-submit-btn");
+      const orderServiceSelect = document.getElementById("order-service");
+
+      let currentUser = null;
+      let currentPage = 1;
+      let searchTerm = "";
+      let searchTimer = null;
+      let isSubmitting = false;
+      let isSaving = false;
+
+      function getToken() {
+        return localStorage.getItem(TOKEN_KEY);
+      }
+
+      function extractError(data, fallback) {
+        if (data && data.message) {
+          const errors = data.errors;
+          if (errors && typeof errors === "object") {
+            const first = Object.values(errors)[0];
+            if (Array.isArray(first) && first.length > 0) return String(first[0]);
+            if (typeof first === "string") return first;
+          }
+          return data.message;
+        }
+        return fallback;
+      }
+
+      async function apiFetch(path, options = {}) {
+        const response = await fetch(API_BASE + path, {
+          credentials: "omit",
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Token " + getToken(),
+            ...options.headers,
+          },
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          const error = new Error(
+            extractError(data, "Request failed (HTTP " + response.status + ").")
+          );
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+
+      function toApiPath(url) {
+        if (!url) return null;
+        const parsed = new URL(url);
+        const path = parsed.pathname.startsWith("/api")
+          ? parsed.pathname.slice(4)
+          : parsed.pathname;
+        return path + parsed.search;
+      }
+
+      async function apiFetchAll(path) {
+        const items = [];
+        let next = path;
+        while (next) {
+          const data = await apiFetch(next);
+          if (Array.isArray(data)) return items.concat(data);
+          items.push(...(data.results || []));
+          next = toApiPath(data.next);
+        }
+        return items;
+      }
+
+      function money(value) {
+        return "₱" + Number(value).toFixed(2);
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function showMessage(text, isError) {
+        messageBox.textContent = text;
+        messageBox.className = isError
+          ? "banner banner-error"
+          : "banner banner-success";
+      }
+
+      function hideMessage() {
+        messageBox.className = "hidden";
+      }
+
+      function showOrderFormError(text) {
+        orderFormError.textContent = text;
+        orderFormError.classList.remove("hidden");
+      }
+
+      function hideOrderFormError() {
+        orderFormError.textContent = "";
+        orderFormError.classList.add("hidden");
+      }
+
+      function setActionsDisabled(disabled) {
+        document.querySelectorAll(".status-btn, .pay-btn").forEach((button) => {
+          button.disabled = disabled;
+        });
+      }
+
+      function renderRow(order) {
+        const statusBadge = STATUS_STYLES[order.status] || "badge-neutral";
+        const paymentBadge = PAYMENT_STYLES[order.payment_status] || "badge-neutral";
+        const nextStatus = STATUS_FLOW[order.status];
+        const isPaid = order.payment_status === "Paid";
+        const balance = Number(order.balance_due);
+        const actions = [];
+
+        if (!isPaid && balance > 0) {
+          actions.push(
+            '<button type="button" class="btn success small pay-btn"' +
+              ' data-id="' +
+              order.id +
+              '" data-amount="' +
+              escapeHtml(order.balance_due) +
+              '" data-number="' +
+              escapeHtml(order.order_number) +
+              '">Mark as Paid</button>'
+          );
+        }
+
+        if (nextStatus) {
+          const blocked = nextStatus === "Claimed" && !isPaid;
+          actions.push(
+            '<button type="button" class="btn primary small status-btn"' +
+              ' data-id="' +
+              order.id +
+              '" data-status="' +
+              nextStatus +
+              '"' +
+              (blocked ? ' disabled title="Mark as Paid first."' : "") +
+              ">Mark " +
+              nextStatus +
+              "</button>"
+          );
+        }
+
+        if (actions.length === 0) {
+          actions.push('<span class="muted-text">Completed</span>');
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td class="strong">' +
+          escapeHtml(order.order_number) +
+          "</td>" +
+          "<td>" +
+          escapeHtml(order.customer_name) +
+          '<span class="cell-sub">' +
+          escapeHtml(order.customer_phone || "") +
+          "</span></td>" +
+          "<td>" +
+          escapeHtml(order.service_name || "—") +
+          "</td>" +
+          "<td>" +
+          escapeHtml(order.weight_kg) +
+          " kg</td>" +
+          "<td>" +
+          money(order.total_amount) +
+          "</td>" +
+          "<td>" +
+          money(order.balance_due) +
+          "</td>" +
+          '<td><span class="badge ' +
+          paymentBadge +
+          '">' +
+          escapeHtml(order.payment_status_display) +
+          "</span></td>" +
+          '<td><span class="badge ' +
+          statusBadge +
+          '">' +
+          escapeHtml(order.status_display) +
+          "</span></td>" +
+          '<td class="actions-cell"><div class="row-actions">' +
+          actions.join("") +
+          "</div></td>";
+
+        return tr;
+      }
+
+      async function loadOrders() {
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        ordersBody.innerHTML =
+          '<tr><td colspan="9" class="state-cell">Loading orders...</td></tr>';
+        try {
+          const searchQuery = searchTerm
+            ? "&search=" + encodeURIComponent(searchTerm)
+            : "";
+          const data = await apiFetch(
+            "/orders/?page=" + currentPage + searchQuery
+          );
+          ordersBody.innerHTML = "";
+
+          if (data.results.length === 0) {
+            const emptyText = searchTerm
+              ? "No orders match your search."
+              : "No orders found.";
+            ordersBody.innerHTML =
+              '<tr><td colspan="9" class="state-cell">' +
+              emptyText +
+              "</td></tr>";
+          } else {
+            data.results.forEach((order) => ordersBody.appendChild(renderRow(order)));
+          }
+
+          const totalPages = Math.max(1, Math.ceil(data.count / PAGE_SIZE));
+          pageInfo.textContent =
+            "Page " + currentPage + " of " + totalPages + " (" + data.count + " orders)";
+          prevBtn.disabled = !data.previous;
+          nextBtn.disabled = !data.next;
+        } catch (error) {
+          if (error.status === 401) {
+            handleUnauthorized();
+            return;
+          }
+          ordersBody.innerHTML =
+            '<tr><td colspan="9" class="state-cell">Failed to load orders.</td></tr>';
+          showMessage(error.message, true);
+        }
+      }
+
+      async function handleStatusClick(button) {
+        if (isSaving) return;
+        const orderId = button.dataset.id;
+        const newStatus = button.dataset.status;
+
+        hideMessage();
+        isSaving = true;
+        setActionsDisabled(true);
+        button.textContent = "Saving...";
+
+        try {
+          const data = await apiFetch("/orders/" + orderId + "/status/", {
+            method: "POST",
+            body: JSON.stringify({ status: newStatus }),
+          });
+          showMessage(data.message || "Order updated successfully.", false);
+          await loadOrders();
+        } catch (error) {
+          if (error.status === 401) {
+            handleUnauthorized();
+            return;
+          }
+          showMessage(error.message, true);
+          await loadOrders();
+        } finally {
+          isSaving = false;
+        }
+      }
+
+      async function handleMarkAsPaid(button) {
+        if (isSaving) return;
+        const orderId = button.dataset.id;
+        const amount = button.dataset.amount;
+        const orderNumber = button.dataset.number;
+
+        const confirmed = window.confirm(
+          "Record a cash payment of " + money(amount) + " for order " + orderNumber + "?"
+        );
+        if (!confirmed) return;
+
+        hideMessage();
+        isSaving = true;
+        setActionsDisabled(true);
+        button.textContent = "Saving...";
+
+        try {
+          await apiFetch("/payments/", {
+            method: "POST",
+            body: JSON.stringify({
+              order: Number(orderId),
+              amount: amount,
+              method: "cash",
+            }),
+          });
+          showMessage(
+            "Payment recorded for order " + orderNumber + ". The order is now marked as Paid.",
+            false
+          );
+          await loadOrders();
+        } catch (error) {
+          if (error.status === 401) {
+            handleUnauthorized();
+            return;
+          }
+          showMessage(error.message, true);
+          await loadOrders();
+        } finally {
+          isSaving = false;
+        }
+      }
+
+      async function loadServices() {
+        orderServiceSelect.disabled = true;
+        orderServiceSelect.innerHTML = '<option value="">Loading services...</option>';
+
+        try {
+          const services = await apiFetchAll("/services/");
+          if (services.length === 0) {
+            orderServiceSelect.innerHTML = '<option value="">No services available</option>';
+            showOrderFormError("No services are available yet. Please add a service first.");
+            return;
+          }
+
+          orderServiceSelect.innerHTML = '<option value="">Select a service</option>';
+          services.forEach((service) => {
+            const option = document.createElement("option");
+            option.value = service.id;
+            option.textContent = service.name + " - " + money(service.price) + "/kg";
+            orderServiceSelect.appendChild(option);
+          });
+          orderServiceSelect.disabled = false;
+          hideOrderFormError();
+        } catch (error) {
+          if (error.status === 401) {
+            handleUnauthorized();
+            closeOrderModal(true);
+            return;
+          }
+          orderServiceSelect.innerHTML = '<option value="">Failed to load services</option>';
+          showOrderFormError(error.message);
+        }
+      }
+
+      function openOrderModal() {
+        hideMessage();
+        hideOrderFormError();
+        orderForm.reset();
+        orderModal.classList.remove("hidden");
+        loadServices();
+        document.getElementById("order-customer-name").focus();
+      }
+
+      function closeOrderModal(force) {
+        if (isSubmitting && !force) return;
+        orderModal.classList.add("hidden");
+        hideOrderFormError();
+      }
+
+      function setSubmitting(value) {
+        isSubmitting = value;
+        orderSubmitBtn.disabled = value;
+        orderSubmitBtn.textContent = value ? "Creating..." : "Create Order";
+        orderModal.querySelectorAll("button[data-close-modal]").forEach((button) => {
+          button.disabled = value;
+        });
+      }
+
+      async function findOrCreateCustomer(name, phone) {
+        const search = await apiFetch(
+          "/customers/?search=" + encodeURIComponent(phone)
+        );
+        const results = (search && search.results) || [];
+        const existing = results.find((customer) => customer.phone === phone);
+        if (existing) return existing;
+
+        return apiFetch("/customers/", {
+          method: "POST",
+          body: JSON.stringify({ name: name, phone: phone }),
+        });
+      }
+
+      async function handleCreateOrder(event) {
+        event.preventDefault();
+        if (isSubmitting) return;
+
+        const name = document.getElementById("order-customer-name").value.trim();
+        const phone = document.getElementById("order-customer-phone").value.trim();
+        const serviceId = orderServiceSelect.value;
+        const weight = document.getElementById("order-weight").value;
+
+        if (!name || !phone || !serviceId || !(Number(weight) > 0)) {
+          showOrderFormError(
+            "Please fill in all fields. Weight must be greater than zero."
+          );
+          return;
+        }
+
+        hideOrderFormError();
+        setSubmitting(true);
+
+        try {
+          const customer = await findOrCreateCustomer(name, phone);
+          const order = await apiFetch("/orders/", {
+            method: "POST",
+            body: JSON.stringify({
+              customer: customer.id,
+              service: Number(serviceId),
+              weight_kg: String(weight),
+            }),
+          });
+
+          setSubmitting(false);
+          closeOrderModal(true);
+          currentPage = 1;
+          showMessage(
+            "Order " +
+              order.order_number +
+              " created successfully. Total: " +
+              money(order.total_amount) +
+              ".",
+            false
+          );
+          await loadOrders();
+        } catch (error) {
+          if (error.status === 401) {
+            handleUnauthorized();
+            closeOrderModal(true);
+            return;
+          }
+          showOrderFormError(error.message);
+        } finally {
+          setSubmitting(false);
+        }
+      }
+
+      function showLoginError(text) {
+        loginMessage.textContent = text;
+        loginMessage.className = "banner banner-error login-message";
+      }
+
+      function handleUnauthorized() {
+        logout();
+        showLoginError("Your session has expired. Please sign in again.");
+      }
+
+      function showDashboard() {
+        loginView.classList.add("hidden");
+        dashboardView.classList.remove("hidden");
+        currentUserLabel.textContent = currentUser
+          ? currentUser.full_name || currentUser.username
+          : "";
+        loadOrders();
+      }
+
+      function logout() {
+        localStorage.removeItem(TOKEN_KEY);
+        currentUser = null;
+        searchInput.value = "";
+        searchTerm = "";
+        currentPage = 1;
+        closeOrderModal(true);
+        dashboardView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        loginMessage.className = "hidden";
+        loginForm.reset();
+      }
+
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Signing in...";
+        loginMessage.className = "hidden";
+
+        try {
+          const response = await fetch(API_BASE + "/auth/login/", {
+            method: "POST",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: document.getElementById("username").value.trim(),
+              password: document.getElementById("password").value,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data || !data.token) {
+            throw new Error(extractError(data, "Login failed."));
+          }
+          localStorage.setItem(TOKEN_KEY, data.token);
+          currentUser = data.user;
+          hideMessage();
+          showDashboard();
+        } catch (error) {
+          showLoginError(error.message);
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Sign In";
+        }
+      });
+
+      ordersBody.addEventListener("click", function (event) {
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.classList.contains("status-btn")) {
+          handleStatusClick(button);
+        } else if (button.classList.contains("pay-btn")) {
+          handleMarkAsPaid(button);
+        }
+      });
+
+      orderForm.addEventListener("submit", handleCreateOrder);
+
+      document.getElementById("new-order-btn").addEventListener("click", openOrderModal);
+
+      orderModal.addEventListener("click", function (event) {
+        if (event.target.hasAttribute("data-close-modal")) {
+          closeOrderModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !orderModal.classList.contains("hidden")) {
+          closeOrderModal();
+        }
+      });
+
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          searchTerm = searchInput.value.trim();
+          currentPage = 1;
+          loadOrders();
+        }, 300);
+      });
+
+      prevBtn.addEventListener("click", function () {
+        currentPage -= 1;
+        loadOrders();
+      });
+
+      nextBtn.addEventListener("click", function () {
+        currentPage += 1;
+        loadOrders();
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", logout);
+
+      async function start() {
+        if (!getToken()) {
+          loginView.classList.remove("hidden");
+          return;
+        }
+        try {
+          const response = await fetch(API_BASE + "/auth/me/", {
+            credentials: "omit",
+            headers: { Authorization: "Token " + getToken() },
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data) {
+            logout();
+            return;
+          }
+          currentUser = data;
+          showDashboard();
+        } catch {
+          loginView.classList.remove("hidden");
+        }
+      }
+
+      start();
+    </script>
+  </body>
+</html>
