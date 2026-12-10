@@ -35,6 +35,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell
+      variant="theme-blue"
       title="Welcome back"
       subtitle="Sign in to manage your laundry shop."
       footer={

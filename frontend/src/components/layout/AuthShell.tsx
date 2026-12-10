@@ -6,14 +6,16 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  variant,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
+  variant?: string;
 }) {
   return (
-    <div className="auth-page">
+    <div className={`auth-page${variant ? " " + variant : ""}`}>
       <div className="auth-brand">
         <div className="auth-brand-head">
           <div className="auth-brand-mark">

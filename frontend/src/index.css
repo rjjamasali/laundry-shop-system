@@ -1234,6 +1234,28 @@ table.table {
   color: var(--text-2);
 }
 
+.auth-page.theme-blue {
+  --primary: #0ea5e9;
+  --primary-hover: #0284c7;
+  --primary-soft: #e0f2fe;
+}
+
+.auth-page.theme-blue .auth-brand {
+  background: linear-gradient(160deg, #0369a1, #0ea5e9 55%, #38bdf8);
+}
+
+.auth-page.theme-blue .auth-brand-sub {
+  color: #e0f2fe;
+}
+
+.auth-page.theme-blue .auth-brand-foot {
+  color: #bae6fd;
+}
+
+.auth-page.theme-blue .auth-alt {
+  color: #0284c7;
+}
+
 .public-page {
   min-height: 100vh;
   background: var(--bg);
