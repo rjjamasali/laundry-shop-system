@@ -37,7 +37,14 @@ DEBUG = env_bool("DEBUG", True)
 
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
+# Cross-origin resource sharing. The frontend is deployed separately from this
+# API, so browser requests from the frontend origin must be allowed. By default
+# all origins are allowed (this API uses token auth, not cookies). To restrict
+# it, set CORS_ALLOW_ALL_ORIGINS=False and list the frontends in
+# CORS_ALLOWED_ORIGINS / CORS_ALLOWED_ORIGIN_REGEXES.
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "")
+CORS_ALLOWED_ORIGIN_REGEXES = env_list("CORS_ALLOWED_ORIGIN_REGEXES", "")
+CORS_ALLOW_ALL_ORIGINS = env_bool("CORS_ALLOW_ALL_ORIGINS", True)
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
