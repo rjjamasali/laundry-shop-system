@@ -173,7 +173,7 @@ export default function CustomerDetailPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Order #</th>
+                    <th>Laundry #</th>
                     <th>Service</th>
                     <th className="cell-num">Weight</th>
                     <th>Status</th>

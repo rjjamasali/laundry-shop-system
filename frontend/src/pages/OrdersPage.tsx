@@ -79,7 +79,7 @@ function CreateOrderModal({
   return (
     <Modal
       open={open}
-      title="New order"
+      title="New laundry"
       onClose={onClose}
       footer={
         <>
@@ -135,7 +135,7 @@ function CreateOrderModal({
   );
 }
 
-export default function OrdersPage() {
+export default function LaundriesPage() {
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounced(searchInput);
@@ -161,12 +161,12 @@ export default function OrdersPage() {
     <div className="stack">
       <div className="page-header">
         <div>
-          <div className="page-title">Orders</div>
+          <div className="page-title">Laundries</div>
           <div className="page-sub">Create orders, move them through the workflow, and record payments.</div>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
           <Icon name="plus" size={16} />
-          New order
+          New laundry
         </Button>
       </div>
 
@@ -227,7 +227,7 @@ export default function OrdersPage() {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Order #</th>
+                    <th>Laundry #</th>
                     <th>Customer</th>
                     <th>Service</th>
                     <th className="cell-num">Weight</th>
@@ -263,7 +263,7 @@ export default function OrdersPage() {
                       <td>{fmtDate(order.created_at)}</td>
                       <td>
                         <button className="btn btn-ghost btn-sm" onClick={(e) => { e.stopPropagation(); setQrOrder(order); }}>
-                          Order QR
+                          Laundry QR
                         </button>
                       </td>
                     </tr>
@@ -286,7 +286,7 @@ export default function OrdersPage() {
           navigate(`/orders/${order.id}`);
         }}
       />
-      <Modal open={!!qrOrder} title="Order QR" onClose={() => setQrOrder(null)}>
+      <Modal open={!!qrOrder} title="Laundry QR" onClose={() => setQrOrder(null)}>
         {qrOrder ? (
           <div style={{ textAlign: "center" }}>
             <QRCodeSVG value={`${window.location.origin}/track?order=${qrOrder.order_number}&phone=${qrOrder.customer_phone}`} size={220} />

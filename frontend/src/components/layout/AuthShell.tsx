@@ -28,7 +28,7 @@ export function AuthShell({
             Run your laundry shop with confidence.
           </div>
           <div className="auth-brand-sub">
-            Orders, payments, tracking, and reports — all in one place.
+            Laundries, payments, tracking, and reports — all in one place.
           </div>
         </div>
         <div className="auth-brand-foot">

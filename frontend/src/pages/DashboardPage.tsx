@@ -60,12 +60,12 @@ export default function DashboardPage() {
           <div className="stat-sub">Awaiting claim</div>
         </div>
         <div className="stat-card stat-accent warning">
-          <div className="stat-label">Unpaid Orders</div>
+          <div className="stat-label">Unpaid Laundries</div>
           <div className="stat-value">{summary.unpaid_orders}</div>
           <div className="stat-sub">{summary.partial_orders} partially paid</div>
         </div>
         <div className="stat-card">
-          <div className="stat-label">Active Orders</div>
+          <div className="stat-label">Active Laundries</div>
           <div className="stat-value">{summary.active_orders}</div>
           <div className="stat-sub">of {summary.total_orders} total</div>
         </div>
@@ -87,7 +87,7 @@ export default function DashboardPage() {
       <div className="grid-2">
         <div className="card">
           <div className="card-header">
-            <div className="card-title">Orders by status</div>
+            <div className="card-title">Laundries by status</div>
             <Link className="btn btn-outline btn-sm" to="/orders">
               View all orders
             </Link>
@@ -189,7 +189,7 @@ export default function DashboardPage() {
           <EmptyState
             icon="orders"
             title="No orders yet"
-            sub="New orders will show up here as they come in."
+            sub="New laundrys will show up here as they come in."
           />
         ) : (
           <div className="table-wrap">

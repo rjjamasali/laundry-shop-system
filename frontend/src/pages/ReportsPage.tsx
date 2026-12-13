@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, apiDownload } from "../api/client";
 import type {
   CustomersReport,
-  OrdersReport,
+  LaundriesReport,
   PaymentsReport,
   SalesReport,
   ServicesReport,
@@ -19,7 +19,7 @@ type ReportTab = "sales" | "orders" | "payments" | "customers" | "services";
 
 const TABS: { key: ReportTab; label: string }[] = [
   { key: "sales", label: "Sales" },
-  { key: "orders", label: "Orders" },
+  { key: "orders", label: "Laundries" },
   { key: "payments", label: "Payments" },
   { key: "customers", label: "Top Customers" },
   { key: "services", label: "Services" },
@@ -48,7 +48,7 @@ export default function ReportsPage() {
   );
   const orders = useApiQuery(
     () =>
-      tab === "orders" ? api<OrdersReport>("/reports/orders/", { query }) : Promise.resolve(null),
+      tab === "orders" ? api<LaundriesReport>("/reports/orders/", { query }) : Promise.resolve(null),
     [tab, start, end]
   );
   const payments = useApiQuery(
@@ -164,7 +164,7 @@ export default function ReportsPage() {
                 <div className="stat-value">{sales.data.total_payments}</div>
               </div>
               <div className="stat-card">
-                <div className="stat-label">Orders Placed</div>
+                <div className="stat-label">Laundries Placed</div>
                 <div className="stat-value">{sales.data.total_orders}</div>
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function ReportsPage() {
           <div className="stack">
             <div className="card">
               <div className="card-header">
-                <div className="card-title">Orders by status</div>
+                <div className="card-title">Laundries by status</div>
                 <span className="chip">
                   <b>{orders.data.total_orders}</b> total orders
                 </span>
@@ -234,7 +234,7 @@ export default function ReportsPage() {
             </div>
             <div className="card">
               <div className="card-header">
-                <div className="card-title">Orders by service</div>
+                <div className="card-title">Laundries by service</div>
               </div>
               {orders.data.by_service.length === 0 ? (
                 <EmptyState icon="orders" title="No orders in this range" />
@@ -244,7 +244,7 @@ export default function ReportsPage() {
                     <thead>
                       <tr>
                         <th>Service</th>
-                        <th className="cell-num">Orders</th>
+                        <th className="cell-num">Laundries</th>
                         <th className="cell-num">Weight</th>
                         <th className="cell-num">Gross Revenue</th>
                       </tr>
@@ -331,7 +331,7 @@ export default function ReportsPage() {
                     <tr>
                       <th>Customer</th>
                       <th>Phone</th>
-                      <th className="cell-num">Orders Paid</th>
+                      <th className="cell-num">Laundries Paid</th>
                       <th className="cell-num">Total Spent</th>
                     </tr>
                   </thead>
@@ -367,7 +367,7 @@ export default function ReportsPage() {
                 <thead>
                   <tr>
                     <th>Service</th>
-                    <th className="cell-num">Orders</th>
+                    <th className="cell-num">Laundries</th>
                     <th className="cell-num">Weight</th>
                     <th className="cell-num">Gross Revenue</th>
                   </tr>

@@ -268,7 +268,7 @@ export default function ServicesPage() {
         title="Delete service"
         message={
           deleteTarget
-            ? `Delete ${deleteTarget.name}? Orders that used it keep their recorded totals.`
+            ? `Delete ${deleteTarget.name}? Laundries that used it keep their recorded totals.`
             : ""
         }
         confirmLabel="Delete service"

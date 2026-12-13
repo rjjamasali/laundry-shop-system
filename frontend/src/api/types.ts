@@ -191,7 +191,7 @@ export interface SalesReport {
   results: { date: string; revenue: string; payments: number }[];
 }
 
-export interface OrdersReport {
+export interface LaundriesReport {
   start_date: string;
   end_date: string;
   total_orders: number;

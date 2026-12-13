@@ -325,7 +325,7 @@ export default function OrderDetailPage() {
 
       <div className="card">
         <div className="card-header">
-          <div className="card-title">Order progress</div>
+          <div className="card-title">Laundry progress</div>
         </div>
         <div className="card-body" style={{ paddingBottom: 26 }}>
           <StatusStepper status={order.status} />
