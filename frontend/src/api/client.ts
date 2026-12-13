@@ -91,11 +91,12 @@ function extractMessage(body: unknown, status: number): string {
   if (status === 401) return "Your session has expired. Please sign in again.";
   if (status === 403) return "You do not have permission to perform this action.";
   if (status === 404) return "The requested item was not found.";
+  if (status === 503) return "Service temporarily unavailable. Please try again in a moment.";
   return `Request failed (HTTP ${status}).`;
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { ...authHeaders() };
+  const headers: Record<string, string> = { ...authHeaders(), "ngrok-skip-browser-warning": "true" };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
   let response: Response;
