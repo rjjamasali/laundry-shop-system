@@ -11,6 +11,7 @@ import { Field, Input, Select } from "../components/ui/Field";
 import { Modal } from "../components/ui/Modal";
 import { Pagination } from "../components/ui/Pagination";
 import { SearchSelect } from "../components/ui/SearchSelect";
+import { QRCodeSVG } from "qrcode.react";
 import { fmtDate, money, weight } from "../utils/format";
 
 const PAGE_SIZE = 20;
@@ -142,6 +143,7 @@ export default function OrdersPage() {
   const [paymentStatus, setPaymentStatus] = useState("");
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const [qrOrder, setQrOrder] = useState<Order | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -234,6 +236,7 @@ export default function OrdersPage() {
                     <th className="cell-num">Total</th>
                     <th className="cell-num">Balance</th>
                     <th>Created</th>
+                    <th>QR</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -258,6 +261,11 @@ export default function OrdersPage() {
                       <td className="cell-num">{money(order.total_amount)}</td>
                       <td className="cell-num">{money(order.balance_due)}</td>
                       <td>{fmtDate(order.created_at)}</td>
+                      <td>
+                        <button className="btn btn-ghost btn-sm" onClick={(e) => { e.stopPropagation(); setQrOrder(order); }}>
+                          Order QR
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -278,6 +286,15 @@ export default function OrdersPage() {
           navigate(`/orders/${order.id}`);
         }}
       />
+      <Modal open={!!qrOrder} title="Order QR" onClose={() => setQrOrder(null)}>
+        {qrOrder ? (
+          <div style={{ textAlign: "center" }}>
+            <QRCodeSVG value={`${window.location.origin}/track?order=${qrOrder.order_number}&phone=${qrOrder.customer_phone}`} size={220} />
+            <p style={{ marginTop: 12, fontSize: 13 }}>Scan to track laundry {qrOrder.order_number}</p>
+            <Button onClick={() => window.print()}>Print / Download QR</Button>
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

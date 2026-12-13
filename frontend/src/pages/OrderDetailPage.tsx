@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { api, ApiError } from "../api/client";
 import type {
   Customer,
@@ -11,6 +12,7 @@ import type {
   StatusChangeResponse,
 } from "../api/types";
 import { toErrorMessage } from "../hooks/useApiQuery";
+import { Icon } from "../components/Icon";
 import { StatusStepper } from "../components/StatusStepper";
 import { Timeline } from "../components/Timeline";
 import { StatusBadge } from "../components/ui/Badge";
@@ -163,6 +165,7 @@ export default function OrderDetailPage() {
   const [transitioning, setTransitioning] = useState(false);
 
   const [editOpen, setEditOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -208,6 +211,9 @@ export default function OrderDetailPage() {
 
   const nextStatus = NEXT_STATUS[order.status] ?? null;
   const completedPayment = payments.find((p) => p.status === "completed") ?? null;
+  const qrValue = `${window.location.origin}/track?order=${encodeURIComponent(
+    order.order_number
+  )}&phone=${encodeURIComponent(order.customer_phone)}`;
 
   async function onTransition() {
     if (!nextStatus) return;
@@ -299,6 +305,10 @@ export default function OrderDetailPage() {
           </div>
         </div>
         <div className="row" style={{ display: "flex", gap: 8 }}>
+          <Button variant="outline" onClick={() => setQrOpen(true)}>
+            <Icon name="qr" size={16} />
+            QR code
+          </Button>
           <Button variant="outline" onClick={() => setEditOpen(true)}>
             Edit order
           </Button>
@@ -488,6 +498,19 @@ export default function OrderDetailPage() {
           <Timeline entries={history} />
         </div>
       </div>
+
+      <Modal open={qrOpen} title="Laundry QR code" onClose={() => setQrOpen(false)}>
+        <div className="qr-panel">
+          <div className="qr-frame">
+            <QRCodeSVG value={qrValue} size={232} level="M" bgColor="#ffffff" fgColor="#111827" />
+          </div>
+          <p className="qr-caption">
+            Scan to view this laundry's status. The customer can also install the app from the
+            tracking page.
+          </p>
+          <code className="qr-url">{qrValue}</code>
+        </div>
+      </Modal>
 
       <EditOrderModal
         open={editOpen}

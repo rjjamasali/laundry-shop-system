@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { api } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { Icon, type IconName } from "../Icon";
+import { Modal } from "../ui/Modal";
 import { initials } from "../../utils/format";
 
 const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: "/dashboard", label: "Dashboard", icon: "dashboard" },
-  { to: "/orders", label: "Orders", icon: "orders" },
+  { to: "/orders", label: "Laundry", icon: "orders" },
   { to: "/customers", label: "Customers", icon: "customers" },
   { to: "/services", label: "Services", icon: "services" },
   { to: "/payments", label: "Payments", icon: "payments" },
@@ -16,8 +18,8 @@ const NAV: { to: string; label: string; icon: IconName }[] = [
 ];
 
 function pageTitle(pathname: string): string {
-  if (pathname.startsWith("/orders/")) return "Order Details";
-  if (pathname.startsWith("/orders")) return "Orders";
+  if (pathname.startsWith("/orders/")) return "Laundry Details";
+  if (pathname.startsWith("/orders")) return "Laundry";
   if (pathname.startsWith("/customers/")) return "Customer Details";
   if (pathname.startsWith("/customers")) return "Customers";
   if (pathname.startsWith("/services")) return "Services";
@@ -33,6 +35,8 @@ export default function ConsoleLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [unread, setUnread] = useState<number | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const trackUrl = `${window.location.origin}/track`;
 
   const loadUnread = useCallback(async () => {
     try {
@@ -91,6 +95,10 @@ export default function ConsoleLayout() {
         <header className="topbar">
           <div className="topbar-title">{title}</div>
           <div className="topbar-actions">
+            <button className="btn btn-outline btn-sm" onClick={() => setQrOpen(true)}>
+              <Icon name="qr" size={15} />
+              Shop QR
+            </button>
             <a
               className="btn btn-ghost btn-sm"
               href="/track"
@@ -117,6 +125,19 @@ export default function ConsoleLayout() {
           <Outlet />
         </main>
       </div>
+
+      <Modal open={qrOpen} title="Shop QR Code" onClose={() => setQrOpen(false)}>
+        <div className="qr-panel">
+          <div className="qr-frame">
+            <QRCodeSVG value={trackUrl} size={232} level="M" bgColor="#ffffff" fgColor="#111827" />
+          </div>
+          <p className="qr-caption">
+            Customers can scan this at the counter to open the tracking page and install the app
+            on their phone.
+          </p>
+          <code className="qr-url">{trackUrl}</code>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -26,7 +26,8 @@ export type IconName =
   | "info"
   | "alert"
   | "wash"
-  | "copy";
+  | "copy"
+  | "qr";
 
 const paths: Record<IconName, ReactNode> = {
   dashboard: (
@@ -187,6 +188,17 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="8.5" y="8.5" width="12" height="12" rx="2" />
       <path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" />
+    </>
+  ),
+  qr: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <path d="M14 14h3v3h-3z" />
+      <path d="M21 14v3" />
+      <path d="M14 21h3" />
+      <path d="M21 19v2" />
     </>
   ),
 };
