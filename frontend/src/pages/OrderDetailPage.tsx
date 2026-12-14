@@ -500,15 +500,27 @@ export default function OrderDetailPage() {
       </div>
 
       <Modal open={qrOpen} title="Laundry QR code" onClose={() => setQrOpen(false)}>
-        <div className="qr-panel">
-          <div className="qr-frame">
-            <QRCodeSVG value={qrValue} size={232} level="M" bgColor="#ffffff" fgColor="#111827" />
+        <div className="qr-print-area">
+          <div className="qr-panel">
+            <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 8 }}>Laundry Shop</div>
+            <div style={{ marginBottom: 4 }}>Laundry #: {order.order_number}</div>
+            <div style={{ marginBottom: 4 }}>Customer: {order.customer_name}</div>
+            <div style={{ marginBottom: 4 }}>Phone: {order.customer_phone}</div>
+            <div style={{ marginBottom: 4 }}>Service: {order.service_name}</div>
+            <div style={{ marginBottom: 4 }}>Weight: {order.weight_kg} kg</div>
+            <div style={{ marginBottom: 4 }}>Total: {order.total_amount}</div>
+            <div style={{ marginBottom: 4 }}>Paid: {order.amount_paid}</div>
+            <div style={{ marginBottom: 4 }}>Balance: {order.balance_due}</div>
+            <div style={{ marginBottom: 8 }}>Payment: {order.payment_status_display}</div>
+            <div className="qr-frame">
+              <QRCodeSVG value={qrValue} size={180} level="M" bgColor="#ffffff" fgColor="#111827" />
+            </div>
+            <code className="qr-url">{qrValue}</code>
+            <p className="qr-caption">Scan to track your laundry status at home.</p>
           </div>
-          <p className="qr-caption">
-            Scan to view this laundry's status. The customer can also install the app from the
-            tracking page.
-          </p>
-          <code className="qr-url">{qrValue}</code>\n          <div style={{ marginTop: 12 }}>\n            <Button onClick={() => window.print()}>Print</Button>\n          </div>
+        </div>
+        <div style={{ marginTop: 12, textAlign: "center" }}>
+          <Button onClick={() => window.print()}>Print</Button>
         </div>
       </Modal>
 

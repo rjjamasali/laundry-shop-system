@@ -1625,4 +1625,5 @@ table.table {
   body * { visibility: hidden; }
   .qr-print-area, .qr-print-area * { visibility: visible; }
   .qr-print-area { position: absolute; left: 0; top: 0; width: 100%; text-align: center; }
+  .qr-print-area svg { width: 180px !important; height: 180px !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
