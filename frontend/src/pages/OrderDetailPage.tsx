@@ -1,4 +1,4 @@
-ï»¿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { api, ApiError } from "../api/client";
@@ -211,7 +211,7 @@ export default function OrderDetailPage() {
 
   const nextStatus = NEXT_STATUS[order.status] ?? null;
   const completedPayment = payments.find((p) => p.status === "completed") ?? null;
-  const qrValue = `${window.location.origin}/track?order=${encodeURIComponent(
+  const qrValue = `${(import.meta.env.VITE_PUBLIC_URL || window.location.origin).replace(/\/$/, "")}/track?order=${encodeURIComponent(
     order.order_number
   )}&phone=${encodeURIComponent(order.customer_phone)}`;
 
@@ -301,7 +301,7 @@ export default function OrderDetailPage() {
             <StatusBadge value={order.payment_status} display={order.payment_status_display} />
           </div>
           <div className="page-sub">
-            Created {fmtDateTime(order.created_at)} Â· Updated {fmtDateTime(order.updated_at)}
+            Created {fmtDateTime(order.created_at)} · Updated {fmtDateTime(order.updated_at)}
           </div>
         </div>
         <div className="row" style={{ display: "flex", gap: 8 }}>
@@ -353,7 +353,7 @@ export default function OrderDetailPage() {
             </div>
           ) : (
             <div className="chips" style={{ justifyContent: "center" }}>
-              <span className="chip">Order has been claimed â€” workflow complete</span>
+              <span className="chip">Order has been claimed — workflow complete</span>
             </div>
           )}
         </div>
@@ -375,7 +375,7 @@ export default function OrderDetailPage() {
               </div>
               <div>
                 <div className="detail-item-label">Service</div>
-                <div className="detail-item-value">{order.service_name ?? "â€”"}</div>
+                <div className="detail-item-value">{order.service_name ?? "—"}</div>
               </div>
               <div>
                 <div className="detail-item-label">Weight</div>
@@ -440,10 +440,10 @@ export default function OrderDetailPage() {
                             display={payment.status === "completed" ? "Paid" : "Unpaid"}
                           />
                           {payment.voided_at ? (
-                            <span className="cell-sub">by {payment.voided_by_name ?? "â€”"}</span>
+                            <span className="cell-sub">by {payment.voided_by_name ?? "—"}</span>
                           ) : null}
                         </td>
-                        <td>{payment.received_by_name ?? "â€”"}</td>
+                        <td>{payment.received_by_name ?? "—"}</td>
                         <td>
                           {payment.status === "completed" ? (
                             <Button
@@ -508,7 +508,7 @@ export default function OrderDetailPage() {
             Scan to view this laundry's status. The customer can also install the app from the
             tracking page.
           </p>
-          <code className="qr-url">{qrValue}</code>
+          <code className="qr-url">{qrValue}</code>\n          <div style={{ marginTop: 12 }}>\n            <Button onClick={() => window.print()}>Print</Button>\n          </div>
         </div>
       </Modal>
 
