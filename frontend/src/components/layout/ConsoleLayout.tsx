@@ -36,7 +36,7 @@ export default function ConsoleLayout() {
   const location = useLocation();
   const [unread, setUnread] = useState<number | null>(null);
   const [qrOpen, setQrOpen] = useState(false);
-  const trackUrl = `${window.location.origin}/track`;
+  const trackUrl = `${(import.meta.env.VITE_PUBLIC_URL || window.location.origin).replace(/\/$/, "")}/track`;
 
   const loadUnread = useCallback(async () => {
     try {
@@ -141,3 +141,4 @@ export default function ConsoleLayout() {
     </div>
   );
 }
+
