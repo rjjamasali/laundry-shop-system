@@ -288,7 +288,7 @@ export default function LaundriesPage() {
       />
       <Modal open={!!qrOrder} title="Laundry QR" onClose={() => setQrOrder(null)}>
         {qrOrder ? (
-          <div style={{ textAlign: "center" }}>
+          <div className="qr-print-area" style={{ textAlign: "center" }}>
             <QRCodeSVG value={`${(import.meta.env.VITE_PUBLIC_URL || window.location.origin).replace(/\/$/, "")}/track?order=${qrOrder.order_number}&phone=${qrOrder.customer_phone}`} size={220} />
             <p style={{ marginTop: 12, fontSize: 13 }}>Scan to track laundry {qrOrder.order_number}</p>
             <Button onClick={() => window.print()}>Print / Download QR</Button>
